@@ -38,6 +38,34 @@ The CSS `:root` variables are the single source of truth for the application's v
 - **Preserve Existing Architecture**: Build upon existing validation and utility libraries (`apiValidator.js`, `dateUtils.js`, `classUtils.js`) and established coding patterns.
 - **Scope Discipline**: Do not modify unrelated files. Preserve existing functionality.
 - **Honest Verification**: Never claim tests or browser checks have passed without running them. Before finishing, verify that existing project rules were not violated.
+- **Grouped ES Module Exports**:
+  - For JavaScript ES Modules, prefer grouped named exports at the bottom of a module instead of placing `export` before every function, constant, or class declaration.
+  - Preferred pattern:
+    ```javascript
+    function getStudents() {
+      return [];
+    }
+
+    function registerStudent(student) {
+      // Registration logic
+    }
+
+    function validateStudent(student) {
+      // Internal validation
+    }
+
+    export {
+      getStudents,
+      registerStudent
+    };
+    ```
+  - In this pattern, declarations omitted from the export block (such as `validateStudent` above) remain private to the module.
+  - **Exceptions & Principles**:
+    - Do not force grouped named exports when an existing module convention or framework requirement makes another approach more appropriate.
+    - Continue using `export default` when a module has one primary default export.
+    - When combining default and named exports, keep the named exports grouped together.
+    - Do not change the application's functionality simply to satisfy this style preference.
+    - Do not confuse module exports with security or access-control mechanisms.
 
 ---
 
@@ -58,7 +86,7 @@ Detailed step-by-step workflows live in `.agents/skills/`. **Always activate and
   - Keep internal module state private, prefer controlled public getters/mutators with input validation over exporting mutable objects/arrays directly, prevent shared-reference mutations (`structuredClone()` or shallow copies where appropriate), and never treat frontend encapsulation as a substitute for Spring Security and backend role/ownership checks.
   - Follow `.agents/skills/javascript-encapsulation-protection/SKILL.md` whenever creating, inspecting, or refactoring JavaScript modules, state stores, or caches, and write isolation tests to verify external mutations cannot corrupt internal state.
 - **JavaScript Architecture, ES Modules & Namespaces (`javascript-architecture`)**:
-  - Organise frontend code using ES Modules with explicit public/private boundaries, cohesive frozen domain namespaces (`Object.freeze`), strict one-way dependency flow (no circular dependencies or unnecessary IIFEs), and clear separation between UI, state stores, API services, and shared utilities.
+  - Organise frontend code using ES Modules with explicit public/private boundaries, grouped named exports at the bottom of modules, cohesive frozen domain namespaces (`Object.freeze`), strict one-way dependency flow (no circular dependencies or unnecessary IIFEs), and clear separation between UI, state stores, API services, and shared utilities.
   - Follow `.agents/skills/javascript-architecture/SKILL.md` whenever creating JavaScript modules, refactoring frontend architecture, designing namespaces, or reviewing encapsulation and module boundaries.
 - **Frontend Browser QA (`playwright-browser-qa`)**:
   - Verify real user outcomes (not just clicks) and produce an honest, evidence-based QA report for frontend changes.
