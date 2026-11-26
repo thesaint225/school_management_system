@@ -37,7 +37,7 @@ When asked to add or display data in the frontend:
 - Every item within a returned collection/array must be individually validated.
 
 ### Rule 3: Reusable Validation Architecture
-- Maintain reusable primitive and domain validators in `frontEnd/js/utils/apiValidator.js`.
+- Maintain reusable primitive and domain validators in `frontend/js/validators/apiValidator.js`.
 - Avoid duplicating ad-hoc validation logic across individual API client functions or UI components.
 - When an API response fails validation, throw an `ApiValidationError` describing the field and expected vs. received types.
 

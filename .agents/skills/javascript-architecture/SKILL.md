@@ -12,7 +12,7 @@ description: >-
 
 ## 1. Purpose & Core Architectural Philosophy
 
-This skill establishes a consistent, scalable, and maintainable JavaScript architecture for the **School Management System** frontend (`frontEnd/js/`) using native **ES Modules**, **frozen domain namespaces**, and **strict encapsulation**.
+This skill establishes a consistent, scalable, and maintainable JavaScript architecture for the **School Management System** frontend (`frontend/js/`) using native **ES Modules**, **frozen domain namespaces**, and **strict encapsulation**.
 
 Every JavaScript module created or refactored under this playbook must be:
 - **Modular**: Focused on a single clear responsibility with explicit inputs and outputs.
@@ -30,7 +30,7 @@ Distinguish timeless software principles from outdated pre-ES6 workarounds:
 | Category | Practice | Guidance for This Project |
 |---|---|---|
 | **Timeless Principles** | Separation of concerns, single responsibility, lexical scope, closures, least privilege (hiding internal state), explicit contracts | **Mandatory** in every module. |
-| **Modern Standard (ES6+)** | Native ES Modules (`import` / `export`), `const` / `let`, `structuredClone()`, `Object.freeze()`, `async` / `await`, private class fields (`#field`) | **Preferred standard** across `frontEnd/js/`. |
+| **Modern Standard (ES6+)** | Native ES Modules (`import` / `export`), `const` / `let`, `structuredClone()`, `Object.freeze()`, `async` / `await`, private class fields (`#field`) | **Preferred standard** across `frontend/js/`. |
 | **Older Patterns (Use Selectively)** | IIFEs (`(function() { ... })()`), manual Revealing Module Pattern | **Usually unnecessary** for file isolation because ES Modules already have private file scope. Only use an IIFE when isolating a one-off synchronous initialization expression, and never delete an existing IIFE without first verifying why it was written. |
 | **Outdated Anti-Patterns** | Single giant global namespace (`window.SchoolApp = {}`), script-tag ordering without modules, exporting mutable arrays/objects (`export const students = []`) | **Forbidden**. Never attach state to `window` or export raw mutable arrays. |
 
@@ -47,7 +47,7 @@ Distinguish timeless software principles from outdated pre-ES6 workarounds:
    - Every `.js` file is its own private ES Module scope. Variables, constants, caches, and helper functions declared without `export` are completely private to that file.
    - Keep everything private by default; only add `export` when another module or unit test genuinely needs to call it.
 3. **Browser Module Loading & File Extensions**:
-   - Because the frontend runs natively in the browser (`<script type="module" src="js/main.js">`) without a bundler rewrite step, **always include the explicit `.js` file extension** in relative import paths:
+   - Because the frontend runs natively in the browser (`<script type="module" src="js/app.js">`) without a bundler rewrite step, **always include the explicit `.js` file extension** in relative import paths:
      ```javascript
      // ✅ GOOD: Explicit relative path with .js extension
      import { Student } from './modules/students/index.js';
@@ -90,7 +90,7 @@ Distinguish timeless software principles from outdated pre-ES6 workarounds:
    - Individual files (`studentForm.js`, `studentModal.js`, `studentsData.js`, `studentApi.js`) keep each file small and focused.
    - The domain barrel (`modules/students/index.js`) composes those focused functions into a cohesive `Student` namespace so orchestrators like `main.js` do not need 35+ separate imports:
    ```javascript
-   // ✅ GOOD: Cohesive, frozen domain namespace in frontEnd/js/modules/students/index.js
+   // ✅ GOOD: Cohesive, frozen domain namespace in frontend/js/modules/students/index.js
    export const Student = Object.freeze({
      getAll: getStudents,
      getById: getStudentById,
@@ -171,10 +171,10 @@ Distinguish timeless software principles from outdated pre-ES6 workarounds:
 
 ### E. Module Responsibilities & Maintainable Folder Structure
 
-Maintain a flat, predictable 4-layer architecture inside `frontEnd/js/` (avoiding folder nesting deeper than 3 levels):
+Maintain a flat, predictable 4-layer architecture inside `frontend/js/` (avoiding folder nesting deeper than 3 levels):
 
 ```text
-frontEnd/js/
+frontend/js/
 ├── main.js                        # Application entry point & section/bootstrap orchestrator
 ├── api/                           # Layer 1: REST API Clients (fetch + runtime DTO validation)
 │   ├── index.js                   # Exports frozen `Api` namespace
@@ -304,9 +304,9 @@ Use this checklist when reviewing a commit or module:
 ### B. Safe Architectural Refactoring Checklist
 
 Before and during any refactoring:
-- [ ] **1. Map Call Sites**: Run `grep -rn "symbolName" frontEnd/js/ tests/` before unexporting, renaming, or moving any function.
+- [ ] **1. Map Call Sites**: Run `grep -rn "symbolName" frontend/js/ tests/` before unexporting, renaming, or moving any function.
 - [ ] **2. Check Browser & Test Imports**: Ensure all relative imports include the `.js` extension and that existing Playwright spec imports continue to resolve.
-- [ ] **3. Extract Shared Helpers Downward**: Move duplicated logic (`getInitials`, `setFieldError`, `extractApiErrorMessage`, `isValidISODateString`) downward into `frontEnd/js/utils/`, never sideways between feature modules.
+- [ ] **3. Extract Shared Helpers Downward**: Move duplicated logic (`getInitials`, `setFieldError`, `extractApiErrorMessage`, `isValidISODateString`) downward into `frontend/js/utils/`, never sideways between feature modules.
 - [ ] **4. Encapsulate State & Expose Namespaces**: Keep state arrays private, expose validated getters/mutators, and group domain operations in `modules/<domain>/index.js` with `Object.freeze()`.
 - [ ] **5. Verify End-to-End**: Run unit tests, integration tests, and live browser checks.
 
@@ -315,7 +315,7 @@ Before and during any refactoring:
 Before completing any architectural or module task:
 1. **Run Encapsulation, Validation & Utility Unit Tests**:
    ```bash
-   npx playwright test tests/encapsulation-protection.spec.js tests/api-validation.spec.js tests/date-utils.spec.js
+   npx playwright test frontend/tests/encapsulation-protection.spec.js frontend/tests/api-validation.spec.js tests/date-utils.spec.js
    ```
 2. **Run Full End-to-End Playwright Suite** (with frontend on port `5500` and Spring Boot backend on port `8080`):
    ```bash

@@ -79,32 +79,41 @@ graph TD
 
 ```text
 School_Mangement/
-├── backend/                              # Spring Boot REST API
+├── backend/                              # Spring Boot REST API (package-by-feature)
 │   ├── src/main/java/com/miessan/schoolmanagement/
 │   │   ├── config/                       # CORS & DataInitializer seeds
-│   │   ├── controller/                   # REST API Controllers
-│   │   ├── dto/                          # Data Transfer Objects & validation
-│   │   ├── model/                        # JPA Entities (Student, Teacher, Class, etc.)
-│   │   ├── repository/                   # Spring Data JPA Repositories
-│   │   └── service/                      # Business logic & PDF generation
+│   │   ├── common/                       # Shared exception handler & enums
+│   │   ├── student/                      # controller, service, repository, entity, dto
+│   │   ├── teacher/                      # controller, service, repository, entity, dto
+│   │   ├── course/                       # controller, service, entity, dto
+│   │   ├── subject/                      # controller, service, repository, entity, dto
+│   │   ├── classmanagement/              # controller, service, repository, entity, dto
+│   │   ├── results/                      # controller, service, repository, entity, dto (incl. OpenPDF)
+│   │   └── calendar/                     # controller, service, repository, entity, dto
 │   ├── src/main/resources/
-│   │   └── application.properties       # App & H2 database configuration
-│   ├── src/test/java/                    # Controller & Service unit tests
+│   │   └── application.properties        # App & H2 database configuration
+│   ├── src/test/java/                    # Feature-aligned controller & service tests
 │   ├── pom.xml                           # Maven dependencies & build setup
 │   └── mvnw                              # Maven wrapper executable
 │
-├── frontEnd/                             # Client-side web application
+├── frontend/                             # Client-side web application
 │   ├── index.html                        # Single Page / Tabbed dashboard layout
-│   ├── style.css                         # Design system & Glassmorphic styling
-│   └── js/
-│       ├── api/                          # Modular fetch API services
-│       ├── modules/                      # Feature modules (students, results, etc.)
-│       └── utils/                        # Helper utilities (icons, dates)
+│   ├── css/
+│   │   └── style.css                     # Design system & Glassmorphic styling
+│   ├── js/
+│   │   ├── app.js                        # Application entry point
+│   │   ├── api/                          # Modular fetch API clients
+│   │   ├── config/                       # Centralized API endpoint configuration
+│   │   ├── modules/                      # Feature modules (students, teachers, classes, subjects, attendance, calendar, results)
+│   │   ├── validators/                   # Runtime API contract validators (apiValidator.js)
+│   │   └── utils/                        # Shared helpers (icons, dates, DOM utils)
+│   └── tests/                            # Playwright unit & E2E test specs
 │
-├── tests/                                # Playwright automated E2E test specs
+├── docs/                                 # Architecture & development documentation
+│   ├── architecture/                     # MVP spec & security release checklist
+│   └── development/                      # Handover, performance audit & feature plans
 ├── scripts/                              # Performance audit & browser scripts
 ├── AGENTS.md                             # Project development rules & design guidelines
-├── HANDOVER.md                           # Recent milestones & audit documentation
 └── package.json                          # Node dependencies for Playwright testing
 ```
 
@@ -153,18 +162,18 @@ You can serve it with any static server:
 
 #### Option A: Using VS Code Live Server
 - Install the **Live Server** extension in VS Code.
-- Right-click `frontEnd/index.html` and select **"Open with Live Server"** (default: `http://localhost:5500` or `http://localhost:5501`).
+- Right-click `frontend/index.html` and select **"Open with Live Server"** (default: `http://localhost:5500` or `http://localhost:5501`).
 
 #### Option B: Using Node `npx serve`
 From the project root directory:
 ```bash
-npx serve -l 5500 frontEnd
+npx serve -l 5500 frontend
 ```
 
 #### Option C: Using Python
-From the `frontEnd` directory:
+From the `frontend` directory:
 ```bash
-cd frontEnd
+cd frontend
 python3 -m http.server 5500
 ```
 
@@ -203,7 +212,7 @@ npm run test:headed
 
 - **XSS Defense**: No direct interpolation of untrusted API strings into `.innerHTML`. All dynamic content renders via `textContent` or `document.createElement()`.
 - **Form Validation**: Immediate accessible feedback on field blur (`aria-invalid`, actionable error descriptions, visual confirmation checks).
-- **Design Consistency**: All styling respects the core CSS custom variables defined in `frontEnd/style.css`.
+- **Design Consistency**: All styling respects the core CSS custom variables defined in `frontend/css/style.css`.
 
 ---
 
